@@ -21,15 +21,19 @@ function Calendar({
   locale,
   formatters,
   components,
+  initialFocus,
+  autoFocus,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+  initialFocus?: boolean
 }) {
   const defaultClassNames = getDefaultClassNames()
 
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      autoFocus={autoFocus ?? initialFocus}
       className={cn(
         "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
@@ -86,7 +90,7 @@ function Calendar({
             : "flex items-center gap-1 text-xs font-semibold text-gray-800 pointer-events-none select-none [&>svg]:size-3.5 [&>svg]:text-gray-500",
           defaultClassNames.caption_label
         ),
-        table: "w-full border-collapse",
+        month_grid: "w-full border-collapse",
         weekdays: cn("flex", defaultClassNames.weekdays),
         weekday: cn(
           "flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none",
@@ -188,14 +192,18 @@ function CalendarDayButton({
 }: React.ComponentProps<typeof DayButton> & { locale?: Partial<Locale> }) {
   const defaultClassNames = getDefaultClassNames()
 
-  const ref = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => {
-    if (modifiers.focused) ref.current?.focus()
-  }, [modifiers.focused])
+  const buttonRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (modifiers.focused && node) {
+        node.focus()
+      }
+    },
+    [modifiers.focused]
+  )
 
   return (
     <Button
-      ref={ref}
+      ref={buttonRef}
       variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString(locale?.code)}

@@ -310,7 +310,7 @@ export default function NewBookingPageComponent() {
         setSubmitError(errorMessage);
       }
     },
-    [availableVehicles, createOfflineBooking, data?.data?.taxFee, router],
+    [availableVehicles, createOfflineBooking, data, router],
   );
 
   const isPageLoading = isVehiclesLoading || isBookingsLoading;
