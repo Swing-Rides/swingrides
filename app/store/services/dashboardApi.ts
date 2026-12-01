@@ -7,7 +7,7 @@ const axiosBaseQuery = () => {
 		const request =
 			typeof args === "string"
 				? { url: args, method: "GET" as Method }
-				: { url: args.url, method: args.method ?? "GET", params: (args as any).params };
+				: { url: args.url, method: args.method ?? "GET", params: args.params };
 		try {
 			const result = await apiClient({ url: request.url, method: request.method, params: request.params });
 			return { data: result.data };

@@ -1,29 +1,71 @@
-# Swing Rides
+# SwingRides Frontend
 
-Welcome to Swing Rides! Your premier destination for thrilling amusement park experiences.
+Next.js 16 (App Router + Turbopack) + React 19 + TypeScript web application for SwingRides — covering the public vehicle marketplace, Guest/Renter portal, Host fleet dashboard, and Super Admin console.
 
-## About
+## Tech Stack
+- **Framework**: Next.js 16 (App Router, Turbopack), React 19, TypeScript
+- **Styling & UI**: Tailwind CSS v4, Radix UI, shadcn/ui, Chakra UI Charts, Recharts, Lucide Icons, Motion
+- **State & Data**: Redux Toolkit, Axios, Socket.io Client, React Hook Form
+- **Integrations**: Stripe (`@stripe/react-stripe-js`), Cloudinary (`next-cloudinary`), Sanity CMS (`next-sanity`), Sentry (`@sentry/nextjs`)
 
-Swing Rides is a cutting-edge platform designed to bring excitement and joy to thrill-seekers everywhere. Explore our collection of exhilarating rides, book your next adventure, and create unforgettable memories.
+---
 
-**Website:** https://swingrides.com/
+## Prerequisites
+- **Node.js** 20+ (22 LTS recommended) & **npm**
+- Running instance of `SwingRides-Backend` (locally on `http://localhost:3000` or hosted at `https://api.swingrides.com`)
 
-## Features
+---
 
-- Browse our extensive catalog of rides
-- Easy online booking system
-- Real-time availability updates
-- User-friendly interface
-- Secure payment processing
+## Environment Variables
+Copy `.env.example` to `.env.local` and fill in your credentials:
 
-## Getting Started
+```bash
+cp .env.example .env.local
+```
 
-Visit [swingrides.com](https://swingrides.com/) to explore available rides and book your experience today.
+See [`.env.example`](./.env.example) for all variables:
+- **Backend API**: `NEXT_PUBLIC_BACKEND_URL`, `BACKEND_URL`
+- **Stripe**: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- **Cloudinary**: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- **Sanity CMS**: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`
+- **Sentry**: `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`
 
-## Support
+---
 
-For questions or assistance, please contact our support team through the website.
+## Local Development
 
-## License
+```bash
+npm install
+```
 
-All rights reserved © Swing Rides.
+When running alongside `SwingRides-Backend` on port `3000`, start the Next.js dev server on port **`3001`** (which matches `FRONTEND_URL=http://localhost:3001` in the backend):
+
+```bash
+npx next dev -p 3001
+```
+
+Or on the default port (`3000`):
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3001` in your browser.
+
+---
+
+## Scripts
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start Next.js development server (Turbopack) |
+| `npm run build` | Build production bundle (`next build`) |
+| `npm start` | Start production server (`next start`) |
+| `npm run lint` | Run ESLint |
+
+---
+
+## Key App Routes
+- `/` — Public marketplace & vehicle search
+- `/host/login`, `/host/register` — Host authentication & onboarding
+- `/admin/login`, `/admin/*` — Super Admin console
+- `/api/upload` — Server-side Cloudinary image upload route

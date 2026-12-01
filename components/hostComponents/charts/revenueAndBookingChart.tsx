@@ -95,7 +95,7 @@ export default function RevenueAndBookingChart({
                 paddingLeft: 30,
                 textTransform: "capitalize",
               }}
-              content={<Chart.Legend orientation="vertical" />}
+              content={<Chart.Legend />}
             />
 
             <Bar
