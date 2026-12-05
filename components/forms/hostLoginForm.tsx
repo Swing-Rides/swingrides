@@ -11,6 +11,7 @@ import { RegisterOptions } from "react-hook-form";
 import { useHostLoginMutation } from "@/app/store/services/hostApi";
 import { useDispatch } from "react-redux";
 import { resetHostApiState } from "@/app/store/resetState";
+import { getErrorMessage } from "@/lib/checkout-helpers";
 
 const fields: FormFieldConfig[] = [
   {
@@ -37,22 +38,32 @@ export default function HostLoginForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const onSubmit = async (values: Record<string, unknown>) => {
+    setErrorMessage(null);
+
     const payload = {
       email: values.email as string,
       password: values.password as string,
     };
 
-    const response = await hostLogin(payload).unwrap();
-    if (response.success) {
-      resetHostApiState(dispatch);
-      if (response.host && !response.host.emailVerified) {
-        window.location.href = `/verify-email?type=host&email=${encodeURIComponent(response.host.email)}`
+    try {
+      const response = await hostLogin(payload).unwrap();
+      if (response.success) {
+        resetHostApiState(dispatch);
+        if (response.host && !response.host.emailVerified) {
+          window.location.href = `/verify-email?type=host&email=${encodeURIComponent(response.host.email)}`;
+        } else {
+          window.location.href = "/us/host";
+        }
       } else {
-        window.location.href = "/us/host"
+        setErrorMessage(response.message || "Sign in failed. Please try again.");
       }
-    } else {
-      setErrorMessage(response.message || "Sign in failed. Please try again.");
-      return;
+    } catch (error) {
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          "Sign in failed. Please check your email and password.",
+        ),
+      );
     }
   };
 

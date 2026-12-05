@@ -9,6 +9,7 @@ import { useHostRegisterMutation } from "@/app/store/services/hostApi";
 import { CreateHostRequest } from "@/app/services/signIn";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { getErrorMessage } from "@/lib/checkout-helpers";
 
 const fields: FormFieldConfig[] = [
   {
@@ -80,29 +81,38 @@ export default function HostRegisterForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const onSubmit = async (values: Record<string, unknown>) => {
+    setErrorMessage(null);
+
     const payload: CreateHostRequest = {
       email: values.email as string,
       password: values.password as string,
       firstName: values.firstName as string,
       lastName: values.lastName as string,
-      plan: plan as string || "solo",
+      plan: (plan as string) || "solo",
       companyName: values.companyName as string,
       phoneNumber: values.phoneNumber as string,
       termsAgreement: values.terms as boolean,
     };
 
-    const response = await hostRegister(payload).unwrap();
-    if (response.success) {
-      if (response.host && !response.host.emailVerified) {
-        router.push(
-          `/verify-email?type=host&email=${encodeURIComponent(response.host.email)}`,
-        );
+    try {
+      const response = await hostRegister(payload).unwrap();
+      if (response.success) {
+        if (response.host && !response.host.emailVerified) {
+          router.push(
+            `/verify-email?type=host&email=${encodeURIComponent(response.host.email)}`,
+          );
+        } else {
+          router.push("/us/host");
+        }
       } else {
-        router.push("/us/host");
+        setErrorMessage(
+          response.message || "Registration failed. Please try again.",
+        );
       }
-    } else {
-      setErrorMessage(response.message || "Sign in failed. Please try again.");
-      return;
+    } catch (error) {
+      setErrorMessage(
+        getErrorMessage(error, "Registration failed. Please try again."),
+      );
     }
   };
 
@@ -112,7 +122,15 @@ export default function HostRegisterForm() {
       onSubmit={onSubmit}
       submitLabel="Create Account"
       className="w-full"
+      isLoading={isLoading}
       rowPairs={[["firstName", "lastName"]]}
+      footerSlot={
+        errorMessage ? (
+          <span className="font-text text-xs text-red-500 text-center">
+            {errorMessage}
+          </span>
+        ) : undefined
+      }
     />
   );
 }
